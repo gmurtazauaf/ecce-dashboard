@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punjab ECCE Classroom Assessment Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#2a201c);--ink:light-dark(#1a1817,#f3e9e5);--mute:light-dark(#5c524e,#b9aaa4);--line:light-dark(#e9c6bc,#43332d);--teal:light-dark(#0d7680,#3fb6bf);--claret:light-dark(#990f3d,#e0577f);--red:#d10000;--lg:light-dark(#cfe7c0,#3c5a32);--dg:light-dark(#3d8b37,#5fb158)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(28px,4.4vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 4px}
+.sub{color:var(--mute);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:28px;background:var(--line);border:2px solid var(--line)}
+.kpi{background:var(--card)}
+.kpi b{display:block;font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);padding:20px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ctrl button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.rows{display:grid;gap:4px 40px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--half),auto);grid-auto-flow:column}
+@media(max-width:900px){.rows{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:13px}
+.row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:14px;background:light-dark(#f6d5cc,#3a2b26);border-radius:0 4px 4px 0;position:relative}
+.fill{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.row .v strong{color:var(--ink)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:4px 10px}
+.src{display:grid;gap:8px;margin-top:14px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.filters label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}.filters select{font:inherit;font-size:16px;min-height:44px;min-width:210px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.filters input{font:inherit;font-size:16px;min-height:44px;min-width:230px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dl{align-self:end;font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--teal);color:#fff;cursor:pointer}.dl.alt{background:transparent;color:var(--teal);border:2px solid var(--teal)}.dl:disabled{opacity:.5;cursor:default}.dl:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.imgbar{margin-left:auto;display:flex;gap:6px}.imgbar button{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border:2px solid var(--teal);border-radius:8px;background:transparent;color:var(--teal);cursor:pointer}.imgbar button:hover{background:var(--teal);color:#fff}
+.h2i{flex-wrap:wrap}
+.shot{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:20px}.shot div{background:var(--card);border-radius:14px;padding:16px;max-width:96vw;max-height:94vh;overflow:auto;text-align:center}.shot img{max-width:100%;height:auto;display:block;margin:10px auto;border:1px solid var(--line)}.shot p{margin:0;font-weight:600}
+.card{margin-top:14px;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px light-dark(rgba(120,40,20,.12),rgba(0,0,0,.4));background:var(--bg)}
+.card .top{background:linear-gradient(135deg,#0b5560,#0d7680);color:#fff;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.card .top b{font-size:22px;font-weight:800;line-height:1.15}.card .top span{color:#cfeef0;font-size:14px}
+.card .badge{font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.card dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0;margin:0;background:var(--card)}
+.card dl div{padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.card dt{font-size:12px;color:var(--mute);font-weight:600}.card dd{margin:2px 0 0;font-size:16px;font-weight:600}
+.list th,.list td{text-align:left}.list th{cursor:default;position:sticky;top:0;background:#0d6570;z-index:1}
+.filters select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.src .row{grid-template-columns:8.5em minmax(0,1fr) 7em;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;font-size:14px;color:#fff;background:#0d6570;cursor:pointer;user-select:none;padding:10px;white-space:nowrap}
+thead th:first-child{border-top-left-radius:8px}thead th:last-child{border-top-right-radius:8px}
+tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.pill{display:inline-block;min-width:3.6em;padding:1px 6px;text-align:center;font-weight:600}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+.hero{background:linear-gradient(135deg,#0b5560,#0d7680 60%,#11909a);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0}
+.hero .band{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding-bottom:90px;position:relative;z-index:1}
+.hero h1{color:#fff}
+.hero .sub{color:#cfeef0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;margin-bottom:16px}
+.ringwrap{display:flex;align-items:center;gap:18px;margin-top:22px}
+.ring{width:110px;height:110px;flex:none}
+.ringwrap p{margin:0;color:#e6f7f8;font-size:15px;max-width:26ch}
+.art{width:100%;height:auto;max-height:340px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
+.kpis{margin-top:-70px;position:relative;z-index:2;background:none;border:0;gap:16px}
+.kpi{border-radius:14px;box-shadow:0 6px 20px light-dark(rgba(120,40,20,.12),rgba(0,0,0,.4));display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:center;padding:18px}
+.kpi svg{grid-row:span 2;width:52px;height:52px}
+.panel{border-radius:16px;box-shadow:0 4px 16px light-dark(rgba(120,40,20,.08),rgba(0,0,0,.35));border:0;padding:24px}
+.h2i{display:flex;align-items:center;gap:10px}.h2i svg{width:34px;height:34px;flex:none}
+@media(max-width:900px){.hero .band{grid-template-columns:minmax(0,1fr)}.art{max-height:240px}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{grid-template-columns:minmax(0,1fr);padding:14px}.kpi svg{grid-row:auto;width:38px;height:38px}.kpi b{font-size:24px}.row{grid-template-columns:7.5em minmax(0,1fr) 5.5em}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="band">
+  <div>
+    <span class="eyebrow">Daily progress tracker</span>
+    <h1 id="title">Punjab ECCE Classroom Assessment Dashboard</h1>
+    <p class="sub" id="updated"></p>
+    <div class="ringwrap"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#ffd166" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(-90 60 60)"/><text id="ringTxt" x="60" y="67" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="22" fill="#fff"></text></svg><p id="ringP"></p></div>
+  </div>
+  <svg class="art" viewBox="0 0 480 340" role="img" aria-label="Illustration of an ECCE classroom">
+  <rect x="20" y="20" width="440" height="250" rx="18" fill="#fff4e6"/>
+  <rect x="20" y="230" width="440" height="40" fill="#f2d3a8"/>
+  <rect x="50" y="45" width="200" height="120" rx="10" fill="#2f5d3a"/><rect x="50" y="45" width="200" height="120" rx="10" fill="none" stroke="#b07a3c" stroke-width="8"/>
+  <text x="150" y="100" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="34" fill="#fff">A B C</text>
+  <text x="150" y="140" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="26" fill="#ffd166">1 2 3</text>
+  <g><rect x="280" y="50" width="150" height="100" rx="10" fill="#bfe6f0"/><circle cx="395" cy="80" r="16" fill="#ffd166"/><path d="M280 150 L330 100 L370 140 L395 120 L430 150 Z" fill="#7cc47f"/><rect x="280" y="50" width="150" height="100" rx="10" fill="none" stroke="#b07a3c" stroke-width="6"/><line x1="355" y1="50" x2="355" y2="150" stroke="#b07a3c" stroke-width="5"/></g>
+  <g fill="#e63946"><path d="M70 175 h20 l-10 14z"/></g>
+  <g><circle cx="300" cy="180" r="9" fill="#e63946"/><circle cx="325" cy="182" r="9" fill="#ffd166"/><circle cx="350" cy="180" r="9" fill="#4cc9f0"/><circle cx="375" cy="182" r="9" fill="#7cc47f"/><circle cx="400" cy="180" r="9" fill="#f77f00"/><path d="M290 175 Q345 195 410 175" fill="none" stroke="#8a5a2b" stroke-width="2"/></g>
+  <ellipse cx="240" cy="300" rx="200" ry="18" fill="rgba(0,0,0,.18)"/>
+  <rect x="90" y="235" width="170" height="16" rx="6" fill="#f77f00"/><rect x="100" y="251" width="10" height="45" fill="#c45f00"/><rect x="240" y="251" width="10" height="45" fill="#c45f00"/>
+  <rect x="60" y="255" width="34" height="10" rx="4" fill="#4cc9f0"/><rect x="66" y="265" width="6" height="30" fill="#2a8fb0"/><rect x="82" y="265" width="6" height="30" fill="#2a8fb0"/><rect x="60" y="232" width="8" height="28" rx="3" fill="#4cc9f0"/>
+  <rect x="256" y="255" width="34" height="10" rx="4" fill="#7cc47f"/><rect x="262" y="265" width="6" height="30" fill="#4f9a52"/><rect x="278" y="265" width="6" height="30" fill="#4f9a52"/><rect x="282" y="232" width="8" height="28" rx="3" fill="#7cc47f"/>
+  <rect x="120" y="211" width="34" height="24" rx="3" fill="#e63946"/><text x="137" y="229" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="16" fill="#fff">A</text>
+  <rect x="158" y="211" width="34" height="24" rx="3" fill="#4cc9f0"/><text x="175" y="229" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="16" fill="#fff">B</text>
+  <rect x="139" y="187" width="34" height="24" rx="3" fill="#ffd166"/><text x="156" y="205" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="16" fill="#7a4b00">C</text>
+  <rect x="215" y="215" width="30" height="20" rx="3" fill="#7cc47f"/><rect x="219" y="210" width="22" height="5" rx="2" fill="#4f9a52"/>
+  <g transform="translate(330 205)"><rect x="0" y="0" width="100" height="80" rx="8" fill="#a26b38"/><rect x="8" y="8" width="84" height="30" rx="4" fill="#7a4e25"/><rect x="8" y="44" width="84" height="30" rx="4" fill="#7a4e25"/>
+   <rect x="14" y="12" width="10" height="24" fill="#e63946"/><rect x="26" y="15" width="10" height="21" fill="#4cc9f0"/><rect x="38" y="12" width="10" height="24" fill="#ffd166"/><rect x="50" y="17" width="10" height="19" fill="#7cc47f"/>
+   <circle cx="25" cy="62" r="10" fill="#f77f00"/><rect x="45" y="52" width="20" height="20" rx="3" fill="#e63946"/><path d="M70 72 l10 -20 l10 20z" fill="#4cc9f0"/></g>
+</svg>
+</div></header>
+<div class="band" style="padding-top:0;padding-bottom:32px"><div class="kpis" id="kpis"></div></div>
+
+<section class="band" style="padding-top:0">
+  <div class="panel">
+    <h2 class="h2i"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#ffe8cc"/><path d="M8 10h18M8 17h18M8 24h18" stroke="#c45f00" stroke-width="3" stroke-linecap="round"/></svg>All districts</h2>
+    <p class="sub">Click a column heading to sort.</p>
+    <div class="scroll" style="margin-top:12px"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </div>
+</section>
+
+
+<section class="band" style="padding-top:0">
+  <div class="panel">
+    <h2 class="h2i"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#ffd6d6"/><rect x="8" y="18" width="4" height="9" fill="#c00000"/><rect x="15" y="12" width="4" height="15" fill="#c00000"/><rect x="22" y="8" width="4" height="19" fill="#c00000"/></svg>Submissions by district</h2>
+    <p class="sub">Share of each district's SED schools that have submitted the form.</p>
+    <div class="ctrl" role="group" aria-label="Sort districts">
+      <button data-sort="az" aria-pressed="true">A to Z</button>
+      <button data-sort="hi" aria-pressed="false">Highest %</button>
+      <button data-sort="lo" aria-pressed="false">Lowest %</button>
+      <button id="zoom" aria-pressed="false">Zoom bars</button>
+    </div>
+    <div class="legend"><span><i style="background:var(--red)"></i>Below 50%</span><span><i style="background:var(--lg)"></i>50 to 70%</span><span><i style="background:var(--dg)"></i>Above 70%</span></div>
+    <div class="rows" id="rows" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="panel">
+    <h2 class="h2i"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#d6f0f2"/><path d="M8 16l9-7 9 7v10H8z" fill="none" stroke="#0d7680" stroke-width="3" stroke-linejoin="round"/></svg><span id="ecceT">ECCE rooms</span></h2>
+    <p class="sub" id="ecceS"></p>
+    <div class="filters">
+      <label>District<select id="fD"><option value="">All districts</option></select></label>
+      <label>Tehsil<select id="fT"><option value="">All tehsils</option></select></label>
+      <button class="dl alt" id="fClr" type="button">Clear filters</button>
+    </div>
+    <div class="src" id="src"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="panel" id="subBox">
+    <h2 class="h2i"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#d8f3dc"/><path d="M10 17l5 5 9-10" fill="none" stroke="#2d6a4f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Submitted schools</h2>
+    <p class="sub">What each school entered in the form (latest entry). Teacher names, phone numbers and photos are not shown here.</p>
+    <div class="filters">
+      <label>District<select data-f="d"><option value="">All districts</option></select></label>
+      <label>Tehsil<select data-f="t" disabled><option value="">All tehsils</option></select></label>
+      <label>ECCE room<select data-f="e"><option value="">All</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+      <label>Search<input data-f="q" type="search" placeholder="School name or EMIS"></label>
+      <button class="dl alt" data-f="clr" type="button">Clear filters</button>
+      <button class="dl" data-f="cp" type="button">Copy for Excel</button>
+    </div>
+    <p class="sub" data-f="info" style="margin-top:12px">Loading…</p>
+    <div class="card" data-f="card" hidden></div>
+    <div class="scroll" style="margin-top:8px;max-height:460px;overflow:auto"><table class="list"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="panel" id="pendBox">
+    <h2 class="h2i"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#ffd6d6"/><circle cx="17" cy="17" r="9" fill="none" stroke="#c00000" stroke-width="3"/><path d="M17 12v6l4 3" fill="none" stroke="#c00000" stroke-width="3" stroke-linecap="round"/></svg>Pending schools</h2>
+    <p class="sub">Schools that have not submitted the form yet. Pick a district and tehsil, search by name or EMIS code, and copy the list into Excel.</p>
+    <div class="filters">
+      <label>District<select data-f="d"><option value="">All districts</option></select></label>
+      <label>Tehsil<select data-f="t" disabled><option value="">All tehsils</option></select></label>
+      <label>Search<input data-f="q" type="search" placeholder="School name or EMIS"></label>
+      <button class="dl alt" data-f="clr" type="button">Clear filters</button>
+      <button class="dl" data-f="cp" type="button">Copy for Excel</button>
+    </div>
+    <p class="sub" data-f="info" style="margin-top:12px">Loading…</p>
+    <div class="scroll" style="margin-top:8px;max-height:460px;overflow:auto"><table class="list"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+
+
+<script>
+{
+const D = {"tehsils": [{"d": "ATTOCK", "t": "ATTOCK", "total": 133, "sub": 11, "est": 9, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 8, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "ATTOCK", "t": "FATEH JANG", "total": 179, "sub": 43, "est": 27, "src": {"ADP": 0, "UNICEF": 6, "PECTAA/QAED": 7, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 13, "Other": 1}}, {"d": "ATTOCK", "t": "HASSANABDAL", "total": 80, "sub": 3, "est": 1, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "ATTOCK", "t": "HAZRO", "total": 116, "sub": 7, "est": 3, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "ATTOCK", "t": "JAND", "total": 167, "sub": 28, "est": 13, "src": {"ADP": 3, "UNICEF": 1, "PECTAA/QAED": 6, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 3, "Other": 0}}, {"d": "ATTOCK", "t": "PINDI GHEB", "total": 133, "sub": 3, "est": 2, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALNAGAR", "t": "BAHAWALNAGAR", "total": 308, "sub": 34, "est": 8, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 8, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALNAGAR", "t": "CHISHTIAN", "total": 355, "sub": 62, "est": 51, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 48, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALNAGAR", "t": "FORT ABBAS", "total": 235, "sub": 15, "est": 13, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 11, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALNAGAR", "t": "HAROONABAD", "total": 312, "sub": 79, "est": 52, "src": {"ADP": 2, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 47, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "BAHAWALNAGAR", "t": "MINCHINABAD", "total": 227, "sub": 10, "est": 7, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 7, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "AHMADPUR EAST", "total": 288, "sub": 49, "est": 41, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 2, "PHCIP, PMIU": 37, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "BAHAWALPUR CITY", "total": 166, "sub": 15, "est": 14, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 14, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "BAHAWALPUR SADAR", "total": 227, "sub": 15, "est": 11, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 10, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "HASILPUR", "total": 203, "sub": 35, "est": 27, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 27, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "KHAIRPUR TAMEWALI", "total": 89, "sub": 2, "est": 2, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 2, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BAHAWALPUR", "t": "YAZMAN", "total": 266, "sub": 43, "est": 39, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 38, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BHAKKAR", "t": "BHAKKAR", "total": 384, "sub": 57, "est": 52, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 43, "Taleem, PMIU": 6, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "BHAKKAR", "t": "DARYA KHAN", "total": 194, "sub": 30, "est": 22, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 20, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BHAKKAR", "t": "KALLUR KOT", "total": 182, "sub": 11, "est": 10, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 8, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "BHAKKAR", "t": "MANKERA", "total": 146, "sub": 27, "est": 21, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 2, "PHCIP, PMIU": 15, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "CHAKWAL", "t": "CHAKWAL", "total": 362, "sub": 68, "est": 43, "src": {"ADP": 0, "UNICEF": 9, "PECTAA/QAED": 29, "PHCIP, PMIU": 1, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 2}}, {"d": "CHAKWAL", "t": "CHOA SAIDAN SHAH", "total": 64, "sub": 13, "est": 10, "src": {"ADP": 1, "UNICEF": 6, "PECTAA/QAED": 3, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "CHAKWAL", "t": "KALLAR KAHAR", "total": 104, "sub": 18, "est": 14, "src": {"ADP": 0, "UNICEF": 5, "PECTAA/QAED": 8, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "CHINIOT", "t": "BHOWANA", "total": 151, "sub": 49, "est": 46, "src": {"ADP": 0, "UNICEF": 11, "PECTAA/QAED": 32, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "CHINIOT", "t": "CHINIOT", "total": 172, "sub": 25, "est": 24, "src": {"ADP": 0, "UNICEF": 7, "PECTAA/QAED": 12, "PHCIP, PMIU": 1, "Taleem, PMIU": 3, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "CHINIOT", "t": "LALIAN", "total": 145, "sub": 16, "est": 15, "src": {"ADP": 0, "UNICEF": 7, "PECTAA/QAED": 8, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "D.G. KHAN", "t": "D.G.KHAN", "total": 371, "sub": 78, "est": 47, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 6, "PHCIP, PMIU": 38, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "D.G. KHAN", "t": "KOH-E-SULEMAN", "total": 155, "sub": 40, "est": 10, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 7, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "D.G. KHAN", "t": "KOT CHUTTA", "total": 248, "sub": 30, "est": 17, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 16, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "D.G. KHAN", "t": "TAUNSA", "total": 375, "sub": 80, "est": 30, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 5, "PHCIP, PMIU": 23, "Taleem, PMIU": 1, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "FAISALABAD", "t": "CHAK JHUMARA", "total": 149, "sub": 25, "est": 2, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "FAISALABAD", "t": "FAISALABAD CITY", "total": 310, "sub": 46, "est": 12, "src": {"ADP": 2, "UNICEF": 1, "PECTAA/QAED": 4, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 4, "Other": 1}}, {"d": "FAISALABAD", "t": "FAISALABAD SADDAR", "total": 391, "sub": 62, "est": 18, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 7, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 10, "Other": 0}}, {"d": "FAISALABAD", "t": "JARANWALA", "total": 470, "sub": 98, "est": 28, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 8, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 18, "Other": 0}}, {"d": "FAISALABAD", "t": "SAMUNDARI", "total": 263, "sub": 65, "est": 22, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 6, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 14, "Other": 0}}, {"d": "FAISALABAD", "t": "TANDLIAN WALA", "total": 238, "sub": 41, "est": 4, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "GUJRANWALA", "t": "GUJRANWALA CITY", "total": 156, "sub": 15, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "GUJRANWALA", "t": "GUJRANWALA SADAR  ", "total": 277, "sub": 24, "est": 9, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 5, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "GUJRANWALA", "t": "KAMOKE", "total": 186, "sub": 9, "est": 2, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "GUJRANWALA", "t": "NOSHERA VIRKAN", "total": 222, "sub": 23, "est": 4, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "GUJRAT", "t": "GUJRAT", "total": 511, "sub": 56, "est": 28, "src": {"ADP": 0, "UNICEF": 8, "PECTAA/QAED": 17, "PHCIP, PMIU": 2, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "GUJRAT", "t": "KHARIAN", "total": 381, "sub": 44, "est": 31, "src": {"ADP": 0, "UNICEF": 16, "PECTAA/QAED": 11, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "GUJRAT", "t": "SARAI ALAM GIR", "total": 113, "sub": 19, "est": 15, "src": {"ADP": 0, "UNICEF": 9, "PECTAA/QAED": 6, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "HAFIZABAD", "t": "HAFIZABAD", "total": 291, "sub": 38, "est": 5, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "HAFIZABAD", "t": "PINDI BHATTIAN", "total": 229, "sub": 20, "est": 7, "src": {"ADP": 2, "UNICEF": 1, "PECTAA/QAED": 2, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "JHANG", "t": "18-HAZARI", "total": 117, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "JHANG", "t": "AHMAD PUR SIAL", "total": 192, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "JHANG", "t": "JHANG", "total": 591, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "JHANG", "t": "SHORKOT", "total": 209, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "JHELUM", "t": "DINA", "total": 114, "sub": 47, "est": 30, "src": {"ADP": 1, "UNICEF": 7, "PECTAA/QAED": 15, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 4}}, {"d": "JHELUM", "t": "JHELUM", "total": 159, "sub": 65, "est": 34, "src": {"ADP": 4, "UNICEF": 9, "PECTAA/QAED": 8, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 11, "Other": 1}}, {"d": "JHELUM", "t": "PIND DADAN KHAN", "total": 126, "sub": 60, "est": 26, "src": {"ADP": 0, "UNICEF": 4, "PECTAA/QAED": 14, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 6, "Other": 1}}, {"d": "JHELUM", "t": "SOHAWA", "total": 129, "sub": 59, "est": 37, "src": {"ADP": 2, "UNICEF": 9, "PECTAA/QAED": 12, "PHCIP, PMIU": 2, "Taleem, PMIU": 2, "STP/STG, PMIU": 5, "Other": 5}}, {"d": "KASUR", "t": "CHUNIAN", "total": 272, "sub": 31, "est": 16, "src": {"ADP": 1, "UNICEF": 3, "PECTAA/QAED": 3, "PHCIP, PMIU": 1, "Taleem, PMIU": 7, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "KASUR", "t": "KASUR", "total": 391, "sub": 57, "est": 36, "src": {"ADP": 0, "UNICEF": 6, "PECTAA/QAED": 10, "PHCIP, PMIU": 1, "Taleem, PMIU": 17, "STP/STG, PMIU": 1, "Other": 1}}, {"d": "KASUR", "t": "KOT RADHA KISHAN", "total": 100, "sub": 12, "est": 5, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 4, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "KASUR", "t": "PATTOKI", "total": 254, "sub": 10, "est": 5, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 3, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "KHANEWAL", "t": "JAHANIAN", "total": 118, "sub": 1, "est": 1, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "KHANEWAL", "t": "KABIRWALA", "total": 309, "sub": 10, "est": 7, "src": {"ADP": 0, "UNICEF": 4, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "KHANEWAL", "t": "KHANEWAL", "total": 247, "sub": 15, "est": 8, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 1, "PHCIP, PMIU": 2, "Taleem, PMIU": 0, "STP/STG, PMIU": 3, "Other": 0}}, {"d": "KHANEWAL", "t": "MIAN CHANNU", "total": 207, "sub": 6, "est": 3, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "KHUSHAB", "t": "KHUSHAB", "total": 306, "sub": 22, "est": 12, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 11, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "KHUSHAB", "t": "NAUSHERA", "total": 70, "sub": 13, "est": 12, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 12, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "KHUSHAB", "t": "NOORPUR THAL", "total": 152, "sub": 6, "est": 4, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 4, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "KHUSHAB", "t": "QUAIDABAD", "total": 105, "sub": 13, "est": 10, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 9, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "KOT ADU", "t": "CHOWK SARWAR SHAHEED", "total": 122, "sub": 11, "est": 8, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 7, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "KOT ADU", "t": "KOT ADU", "total": 417, "sub": 16, "est": 13, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 13, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAHORE", "t": "CANTT", "total": 140, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAHORE", "t": "CITY", "total": 292, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAHORE", "t": "MODEL TOWN", "total": 221, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAHORE", "t": "RAIWIND", "total": 135, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAHORE", "t": "SHALIMAR", "total": 196, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAYYAH", "t": "CHAUBARA", "total": 156, "sub": 17, "est": 13, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 11, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAYYAH", "t": "KAROR LALISAN", "total": 393, "sub": 67, "est": 45, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 43, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAYYAH", "t": "LAYYAH", "total": 581, "sub": 84, "est": 69, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 3, "PHCIP, PMIU": 62, "Taleem, PMIU": 3, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LODHRAN", "t": "DUNYAPUR", "total": 237, "sub": 13, "est": 9, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 9, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LODHRAN", "t": "KAROR PACCA", "total": 123, "sub": 11, "est": 11, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 9, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LODHRAN", "t": "LODHRAN", "total": 220, "sub": 29, "est": 22, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 21, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MANDI BAHA UD DIN", "t": "MALIKWAL", "total": 148, "sub": 44, "est": 30, "src": {"ADP": 4, "UNICEF": 11, "PECTAA/QAED": 9, "PHCIP, PMIU": 3, "Taleem, PMIU": 2, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "MANDI BAHA UD DIN", "t": "MANDI BAHUDDIN", "total": 222, "sub": 59, "est": 27, "src": {"ADP": 0, "UNICEF": 3, "PECTAA/QAED": 15, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 5, "Other": 2}}, {"d": "MANDI BAHA UD DIN", "t": "PHALIA", "total": 267, "sub": 93, "est": 31, "src": {"ADP": 0, "UNICEF": 4, "PECTAA/QAED": 17, "PHCIP, PMIU": 1, "Taleem, PMIU": 3, "STP/STG, PMIU": 6, "Other": 0}}, {"d": "MIANWALI", "t": "ISA KHEL", "total": 235, "sub": 3, "est": 3, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 3, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MIANWALI", "t": "MIANWALI", "total": 497, "sub": 6, "est": 6, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 5, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MIANWALI", "t": "PIPLAN", "total": 215, "sub": 7, "est": 7, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 6, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MULTAN", "t": "JALALPUR PIRWALA", "total": 141, "sub": 8, "est": 8, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 5, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "MULTAN", "t": "MULTAN CITY", "total": 290, "sub": 18, "est": 13, "src": {"ADP": 1, "UNICEF": 2, "PECTAA/QAED": 7, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 1}}, {"d": "MULTAN", "t": "MULTAN SADAR", "total": 364, "sub": 22, "est": 19, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 13, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 1}}, {"d": "MULTAN", "t": "SHUJA ABAD", "total": 172, "sub": 24, "est": 22, "src": {"ADP": 0, "UNICEF": 5, "PECTAA/QAED": 14, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "MURREE", "t": "KOTLI SATTIAN", "total": 112, "sub": 7, "est": 2, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MURREE", "t": "MURREE", "total": 152, "sub": 3, "est": 2, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MUZAFFARGARH", "t": "ALIPUR", "total": 158, "sub": 35, "est": 33, "src": {"ADP": 2, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 28, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MUZAFFARGARH", "t": "JATOI", "total": 181, "sub": 6, "est": 5, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 5, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MUZAFFARGARH", "t": "MUZAFFARGARH", "total": 450, "sub": 49, "est": 42, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 39, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "NANKANA SAHIB", "t": "NANKANA SAHIB", "total": 397, "sub": 57, "est": 29, "src": {"ADP": 0, "UNICEF": 5, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 21, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "NANKANA SAHIB", "t": "SANGLA HILL", "total": 78, "sub": 15, "est": 13, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 1, "Taleem, PMIU": 11, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "NANKANA SAHIB", "t": "SHAHKOT", "total": 102, "sub": 31, "est": 26, "src": {"ADP": 0, "UNICEF": 3, "PECTAA/QAED": 0, "PHCIP, PMIU": 1, "Taleem, PMIU": 22, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "NAROWAL", "t": "NAROWAL", "total": 313, "sub": 38, "est": 9, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 7, "Other": 0}}, {"d": "NAROWAL", "t": "SHAKARGARH", "total": 418, "sub": 79, "est": 11, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 7, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "NAROWAL", "t": "ZAFARWAL", "total": 206, "sub": 11, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "OKARA", "t": "DEPALPUR", "total": 489, "sub": 52, "est": 4, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "OKARA", "t": "OKARA", "total": 370, "sub": 60, "est": 19, "src": {"ADP": 3, "UNICEF": 0, "PECTAA/QAED": 4, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 12, "Other": 0}}, {"d": "OKARA", "t": "RENALA KHURD", "total": 175, "sub": 18, "est": 2, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 2, "Other": 0}}, {"d": "PAKPATTAN", "t": "ARIFWALA", "total": 287, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "PAKPATTAN", "t": "PAKPATTAN", "total": 317, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAHIMYAR KHAN", "t": "KHANPUR", "total": 434, "sub": 2, "est": 1, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAHIMYAR KHAN", "t": "LIAQATPUR", "total": 437, "sub": 45, "est": 34, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 4, "PHCIP, PMIU": 27, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAHIMYAR KHAN", "t": "RAHIMYAR KHAN", "total": 571, "sub": 18, "est": 14, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 12, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAHIMYAR KHAN", "t": "SADIQABAD", "total": 402, "sub": 4, "est": 4, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 4, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAJANPUR", "t": "JAMPUR", "total": 321, "sub": 11, "est": 10, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 9, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAJANPUR", "t": "RAJANPUR", "total": 323, "sub": 12, "est": 10, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 9, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAJANPUR", "t": "ROJHAN", "total": 92, "sub": 7, "est": 7, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 7, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAWALPINDI", "t": "GUJAR KHAN", "total": 302, "sub": 100, "est": 90, "src": {"ADP": 5, "UNICEF": 23, "PECTAA/QAED": 48, "PHCIP, PMIU": 2, "Taleem, PMIU": 1, "STP/STG, PMIU": 3, "Other": 8}}, {"d": "RAWALPINDI", "t": "KAHUTA", "total": 147, "sub": 40, "est": 31, "src": {"ADP": 1, "UNICEF": 9, "PECTAA/QAED": 17, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 2}}, {"d": "RAWALPINDI", "t": "KALLAR SYEDAN", "total": 150, "sub": 73, "est": 61, "src": {"ADP": 3, "UNICEF": 8, "PECTAA/QAED": 36, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 13}}, {"d": "RAWALPINDI", "t": "RAWALPINDI", "total": 447, "sub": 108, "est": 64, "src": {"ADP": 5, "UNICEF": 10, "PECTAA/QAED": 39, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 3, "Other": 6}}, {"d": "RAWALPINDI", "t": "TAXILA", "total": 102, "sub": 45, "est": 34, "src": {"ADP": 4, "UNICEF": 6, "PECTAA/QAED": 14, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 9, "Other": 0}}, {"d": "SAHIWAL", "t": "CHICHAWATANI", "total": 384, "sub": 107, "est": 17, "src": {"ADP": 1, "UNICEF": 3, "PECTAA/QAED": 4, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 9, "Other": 0}}, {"d": "SAHIWAL", "t": "SAHIWAL", "total": 456, "sub": 81, "est": 14, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 4, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 7, "Other": 0}}, {"d": "SARGODHA", "t": "BHALWAL", "total": 132, "sub": 20, "est": 9, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 8, "Other": 1}}, {"d": "SARGODHA", "t": "BHERA", "total": 122, "sub": 15, "est": 8, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 4, "Other": 0}}, {"d": "SARGODHA", "t": "KOT MOMIN", "total": 155, "sub": 35, "est": 31, "src": {"ADP": 0, "UNICEF": 3, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 5, "STP/STG, PMIU": 21, "Other": 0}}, {"d": "SARGODHA", "t": "SAHIWAL", "total": 150, "sub": 35, "est": 20, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 2, "PHCIP, PMIU": 2, "Taleem, PMIU": 0, "STP/STG, PMIU": 13, "Other": 1}}, {"d": "SARGODHA", "t": "SARGODHA", "total": 529, "sub": 31, "est": 25, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 3, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 20, "Other": 1}}, {"d": "SARGODHA", "t": "SHAHPUR", "total": 127, "sub": 33, "est": 20, "src": {"ADP": 2, "UNICEF": 2, "PECTAA/QAED": 3, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 12, "Other": 0}}, {"d": "SARGODHA", "t": "SILLANWALI", "total": 147, "sub": 14, "est": 12, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 10, "Other": 0}}, {"d": "SHEIKHUPURA", "t": "FEROZWALA", "total": 102, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SHEIKHUPURA", "t": "MURIDKE", "total": 169, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SHEIKHUPURA", "t": "SAFDARABAD", "total": 113, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SHEIKHUPURA", "t": "SHARAQPUR", "total": 62, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SHEIKHUPURA", "t": "SHEIKHUPURA", "total": 388, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SIALKOT", "t": "DASKA", "total": 279, "sub": 6, "est": 6, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 3, "Other": 0}}, {"d": "SIALKOT", "t": "PASRUR", "total": 383, "sub": 5, "est": 5, "src": {"ADP": 0, "UNICEF": 3, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SIALKOT", "t": "SAMBRIAL", "total": 147, "sub": 1, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SIALKOT", "t": "SIALKOT", "total": 404, "sub": 8, "est": 6, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 1, "PHCIP, PMIU": 1, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "T.T.SINGH", "t": "GOJRA", "total": 276, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "T.T.SINGH", "t": "KAMALIA", "total": 148, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "T.T.SINGH", "t": "PIR MAHAL", "total": 168, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "T.T.SINGH", "t": "TOBA TEK SINGH", "total": 335, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "TALAGANG", "t": "LAWA", "total": 67, "sub": 5, "est": 2, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "TALAGANG", "t": "TALAGANG", "total": 223, "sub": 14, "est": 9, "src": {"ADP": 0, "UNICEF": 5, "PECTAA/QAED": 3, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "VEHARI", "t": "BUREWALA", "total": 347, "sub": 38, "est": 3, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "VEHARI", "t": "MAILSI", "total": 338, "sub": 0, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "VEHARI", "t": "VEHARI", "total": 327, "sub": 1, "est": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "WAZIRABAD", "t": "WAZIRABAD", "total": 304, "sub": 18, "est": 3, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}], "updated": "28-11-2026, 11:34 AM", "total": 35391, "sub": 3933, "entries": 4919, "est": 2217, "dists": [{"d": "ATTOCK", "total": 808, "sub": 95, "est": 55, "no": 40, "src": {"ADP": 3, "UNICEF": 9, "PECTAA/QAED": 24, "PHCIP, PMIU": 0, "Taleem, PMIU": 1, "STP/STG, PMIU": 16, "Other": 2}}, {"d": "BAHAWALNAGAR", "total": 1437, "sub": 200, "est": 131, "no": 69, "src": {"ADP": 2, "UNICEF": 2, "PECTAA/QAED": 3, "PHCIP, PMIU": 121, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "BAHAWALPUR", "total": 1239, "sub": 159, "est": 134, "no": 25, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 3, "PHCIP, PMIU": 128, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "BHAKKAR", "total": 906, "sub": 125, "est": 105, "no": 20, "src": {"ADP": 1, "UNICEF": 3, "PECTAA/QAED": 5, "PHCIP, PMIU": 86, "Taleem, PMIU": 8, "STP/STG, PMIU": 0, "Other": 2}}, {"d": "CHAKWAL", "total": 530, "sub": 99, "est": 67, "no": 32, "src": {"ADP": 1, "UNICEF": 20, "PECTAA/QAED": 40, "PHCIP, PMIU": 1, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 3}}, {"d": "CHINIOT", "total": 468, "sub": 90, "est": 85, "no": 5, "src": {"ADP": 0, "UNICEF": 25, "PECTAA/QAED": 52, "PHCIP, PMIU": 2, "Taleem, PMIU": 4, "STP/STG, PMIU": 0, "Other": 2}}, {"d": "D.G. KHAN", "total": 1149, "sub": 228, "est": 104, "no": 124, "src": {"ADP": 2, "UNICEF": 0, "PECTAA/QAED": 12, "PHCIP, PMIU": 84, "Taleem, PMIU": 5, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "FAISALABAD", "total": 1821, "sub": 337, "est": 86, "no": 251, "src": {"ADP": 2, "UNICEF": 5, "PECTAA/QAED": 27, "PHCIP, PMIU": 2, "Taleem, PMIU": 1, "STP/STG, PMIU": 48, "Other": 1}}, {"d": "GUJRANWALA", "total": 841, "sub": 71, "est": 15, "no": 56, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 7, "PHCIP, PMIU": 3, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 1}}, {"d": "GUJRAT", "total": 1005, "sub": 119, "est": 74, "no": 45, "src": {"ADP": 0, "UNICEF": 33, "PECTAA/QAED": 34, "PHCIP, PMIU": 3, "Taleem, PMIU": 1, "STP/STG, PMIU": 2, "Other": 1}}, {"d": "HAFIZABAD", "total": 520, "sub": 58, "est": 12, "no": 46, "src": {"ADP": 2, "UNICEF": 3, "PECTAA/QAED": 3, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 3, "Other": 0}}, {"d": "JHANG", "total": 1109, "sub": 0, "est": 0, "no": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "JHELUM", "total": 528, "sub": 231, "est": 127, "no": 104, "src": {"ADP": 7, "UNICEF": 29, "PECTAA/QAED": 49, "PHCIP, PMIU": 3, "Taleem, PMIU": 4, "STP/STG, PMIU": 24, "Other": 11}}, {"d": "KASUR", "total": 1017, "sub": 110, "est": 62, "no": 48, "src": {"ADP": 1, "UNICEF": 9, "PECTAA/QAED": 18, "PHCIP, PMIU": 5, "Taleem, PMIU": 26, "STP/STG, PMIU": 1, "Other": 2}}, {"d": "KHANEWAL", "total": 881, "sub": 32, "est": 19, "no": 13, "src": {"ADP": 0, "UNICEF": 7, "PECTAA/QAED": 3, "PHCIP, PMIU": 3, "Taleem, PMIU": 0, "STP/STG, PMIU": 6, "Other": 0}}, {"d": "KHUSHAB", "total": 633, "sub": 54, "est": 38, "no": 16, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 36, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "KOT ADU", "total": 539, "sub": 27, "est": 21, "no": 6, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 20, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "LAHORE", "total": 984, "sub": 0, "est": 0, "no": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LAYYAH", "total": 1130, "sub": 168, "est": 127, "no": 41, "src": {"ADP": 2, "UNICEF": 1, "PECTAA/QAED": 4, "PHCIP, PMIU": 116, "Taleem, PMIU": 4, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "LODHRAN", "total": 580, "sub": 53, "est": 42, "no": 11, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 39, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MANDI BAHA UD DIN", "total": 637, "sub": 196, "est": 88, "no": 108, "src": {"ADP": 4, "UNICEF": 18, "PECTAA/QAED": 41, "PHCIP, PMIU": 5, "Taleem, PMIU": 6, "STP/STG, PMIU": 12, "Other": 2}}, {"d": "MIANWALI", "total": 947, "sub": 16, "est": 16, "no": 0, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 0, "PHCIP, PMIU": 14, "Taleem, PMIU": 1, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MULTAN", "total": 967, "sub": 72, "est": 62, "no": 10, "src": {"ADP": 2, "UNICEF": 8, "PECTAA/QAED": 39, "PHCIP, PMIU": 2, "Taleem, PMIU": 2, "STP/STG, PMIU": 7, "Other": 2}}, {"d": "MURREE", "total": 264, "sub": 10, "est": 4, "no": 6, "src": {"ADP": 0, "UNICEF": 1, "PECTAA/QAED": 3, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "MUZAFFARGARH", "total": 789, "sub": 90, "est": 80, "no": 10, "src": {"ADP": 2, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 72, "Taleem, PMIU": 3, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "NANKANA SAHIB", "total": 577, "sub": 103, "est": 68, "no": 35, "src": {"ADP": 0, "UNICEF": 9, "PECTAA/QAED": 2, "PHCIP, PMIU": 2, "Taleem, PMIU": 54, "STP/STG, PMIU": 0, "Other": 1}}, {"d": "NAROWAL", "total": 937, "sub": 128, "est": 20, "no": 108, "src": {"ADP": 0, "UNICEF": 2, "PECTAA/QAED": 7, "PHCIP, PMIU": 2, "Taleem, PMIU": 1, "STP/STG, PMIU": 8, "Other": 0}}, {"d": "OKARA", "total": 1034, "sub": 130, "est": 25, "no": 105, "src": {"ADP": 3, "UNICEF": 0, "PECTAA/QAED": 6, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 16, "Other": 0}}, {"d": "PAKPATTAN", "total": 604, "sub": 0, "est": 0, "no": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAHIMYAR KHAN", "total": 1844, "sub": 69, "est": 53, "no": 16, "src": {"ADP": 2, "UNICEF": 1, "PECTAA/QAED": 4, "PHCIP, PMIU": 44, "Taleem, PMIU": 2, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAJANPUR", "total": 736, "sub": 30, "est": 27, "no": 3, "src": {"ADP": 1, "UNICEF": 0, "PECTAA/QAED": 1, "PHCIP, PMIU": 25, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "RAWALPINDI", "total": 1148, "sub": 366, "est": 280, "no": 86, "src": {"ADP": 18, "UNICEF": 56, "PECTAA/QAED": 154, "PHCIP, PMIU": 5, "Taleem, PMIU": 3, "STP/STG, PMIU": 15, "Other": 29}}, {"d": "SAHIWAL", "total": 840, "sub": 188, "est": 31, "no": 157, "src": {"ADP": 2, "UNICEF": 4, "PECTAA/QAED": 8, "PHCIP, PMIU": 1, "Taleem, PMIU": 0, "STP/STG, PMIU": 16, "Other": 0}}, {"d": "SARGODHA", "total": 1362, "sub": 183, "est": 125, "no": 58, "src": {"ADP": 2, "UNICEF": 11, "PECTAA/QAED": 12, "PHCIP, PMIU": 3, "Taleem, PMIU": 6, "STP/STG, PMIU": 88, "Other": 3}}, {"d": "SHEIKHUPURA", "total": 834, "sub": 0, "est": 0, "no": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "SIALKOT", "total": 1213, "sub": 20, "est": 17, "no": 3, "src": {"ADP": 0, "UNICEF": 6, "PECTAA/QAED": 3, "PHCIP, PMIU": 1, "Taleem, PMIU": 3, "STP/STG, PMIU": 3, "Other": 1}}, {"d": "T.T.SINGH", "total": 927, "sub": 0, "est": 0, "no": 0, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 0, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "TALAGANG", "total": 290, "sub": 19, "est": 11, "no": 8, "src": {"ADP": 0, "UNICEF": 6, "PECTAA/QAED": 4, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}, {"d": "VEHARI", "total": 1012, "sub": 39, "est": 3, "no": 36, "src": {"ADP": 1, "UNICEF": 1, "PECTAA/QAED": 1, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 0, "Other": 0}}, {"d": "WAZIRABAD", "total": 304, "sub": 18, "est": 3, "no": 15, "src": {"ADP": 0, "UNICEF": 0, "PECTAA/QAED": 2, "PHCIP, PMIU": 0, "Taleem, PMIU": 0, "STP/STG, PMIU": 1, "Other": 0}}], "timeline": [["27 Nov 03 PM", 83], ["27 Nov 04 PM", 275], ["27 Nov 05 PM", 506], ["27 Nov 06 PM", 802], ["27 Nov 07 PM", 1082], ["27 Nov 08 PM", 1356], ["27 Nov 09 PM", 1523], ["27 Nov 10 PM", 1702], ["27 Nov 11 PM", 1775], ["28 Nov 12 AM", 1815], ["28 Nov 01 AM", 1829], ["28 Nov 02 AM", 1838], ["28 Nov 03 AM", 1859], ["28 Nov 04 AM", 1875], ["28 Nov 05 AM", 1905], ["28 Nov 06 AM", 2037], ["28 Nov 07 AM", 2317], ["28 Nov 08 AM", 2865], ["28 Nov 09 AM", 3933]], "sources": [["ADP", 61], ["UNICEF", 272], ["PECTAA/QAED", 575], ["PHCIP, PMIU", 829], ["Taleem, PMIU", 143], ["STP/STG, PMIU", 271], ["Other", 66]]};
+const ICO = {"ok": "<svg viewBox=\"0 0 52 52\"><circle cx=\"26\" cy=\"26\" r=\"26\" fill=\"#d8f3dc\"/><path d=\"M15 27l7 7 15-16\" fill=\"none\" stroke=\"#2d6a4f\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "wait": "<svg viewBox=\"0 0 52 52\"><circle cx=\"26\" cy=\"26\" r=\"26\" fill=\"#ffe8cc\"/><circle cx=\"26\" cy=\"26\" r=\"13\" fill=\"none\" stroke=\"#c45f00\" stroke-width=\"4\"/><path d=\"M26 19v8l5 4\" fill=\"none\" stroke=\"#c45f00\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>", "zero": "<svg viewBox=\"0 0 52 52\"><circle cx=\"26\" cy=\"26\" r=\"26\" fill=\"#ffd6d6\"/><path d=\"M26 13l13 24H13z\" fill=\"none\" stroke=\"#c00000\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M26 22v7\" stroke=\"#c00000\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"26\" cy=\"33\" r=\"2.3\" fill=\"#c00000\"/></svg>", "room": "<svg viewBox=\"0 0 52 52\"><circle cx=\"26\" cy=\"26\" r=\"26\" fill=\"#d6f0f2\"/><path d=\"M13 25l13-10 13 10v13H13z\" fill=\"none\" stroke=\"#0d7680\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"22\" y=\"29\" width=\"8\" height=\"9\" fill=\"#0d7680\"/></svg>"};
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => Number(v).toLocaleString('en-US');
+const pct = (a, b) => b ? a / b * 100 : 0;
+const band = p => p < 50 ? 'var(--red)' : p <= 70 ? 'var(--lg)' : 'var(--dg)';
+const ds = D.dists.map(d => ({...d, p: pct(d.sub, d.total), pe: pct(d.est, d.sub)}));
+const zero = ds.filter(d => d.sub === 0);
+const P = pct(D.sub, D.total);
+
+document.getElementById('updated').textContent = `Updated ${D.updated} (Pakistan time). ${n(D.entries)} form entries received in total.`;
+document.getElementById('kpis').innerHTML = [
+  [n(D.sub), `schools submitted, ${P.toFixed(1)}% of all`, ICO.ok],
+  [n(D.total - D.sub), 'schools still pending', ICO.wait],
+  [n(zero.length), `of ${ds.length} districts with no submissions yet`, ICO.zero],
+  [n(D.est), `have an ECCE room, ${pct(D.est, D.sub).toFixed(1)}% of schools submitted`, ICO.room]
+].map(([b, s, i]) => `<div class="kpi">${i}<b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+document.getElementById('ringArc').setAttribute('stroke-dasharray', `${(Math.min(P, 100) / 100 * 314.16).toFixed(1)} 400`);
+document.getElementById('ringTxt').textContent = P.toFixed(1) + '%';
+document.getElementById('ringP').textContent = `${n(D.sub)} of Punjab's ${n(D.total)} SED schools have completed the assessment so far.`;
+
+let sort = 'az', zoom = false;
+const drawRows = () => {
+  const list = [...ds].sort(sort === 'az' ? (a, b) => a.d.localeCompare(b.d) : sort === 'hi' ? (a, b) => b.p - a.p : (a, b) => a.p - b.p);
+  const max = zoom ? Math.max(1, ...ds.map(d => d.p)) : 100;
+  document.getElementById('rows').style.setProperty('--half', Math.ceil(list.length / 2));
+  document.getElementById('rows').innerHTML = list.map(d =>
+    `<div class="row" title="${esc(d.d)}: ${n(d.sub)} of ${n(d.total)} submitted, ${n(d.total - d.sub)} pending">
+      <span class="n">${esc(d.d)}</span>
+      <div class="track"><div class="fill" style="width:${(d.p / max * 100).toFixed(2)}%;background:${band(d.p)}"></div></div>
+      <span class="v"><strong>${d.p.toFixed(1)}%</strong> · ${n(d.sub)}</span></div>`).join('');
+};
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  sort = b.dataset.sort;
+  document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawRows();
+}));
+const zb = document.getElementById('zoom');
+zb.addEventListener('click', () => { zoom = !zoom; zb.setAttribute('aria-pressed', zoom); drawRows(); });
+drawRows();
+
+const fD = document.getElementById('fD'), fT = document.getElementById('fT');
+fD.innerHTML += ds.map(d => `<option value="${esc(d.d)}">${esc(d.d)}</option>`).join('');
+const drawEcce = () => {
+  const dv = fD.value, tv = fT.value;
+  const rows = D.tehsils.filter(t => (!dv || t.d === dv) && (!tv || t.t === tv));
+  const sub = rows.reduce((a, t) => a + t.sub, 0), est = rows.reduce((a, t) => a + t.est, 0);
+  const srcs = D.sources.map(([k]) => [k, rows.reduce((a, t) => a + (t.src[k] || 0), 0)]).sort((a, b) => b[1] - a[1]);
+  const where = tv ? `${tv} tehsil (${dv})` : dv ? dv : 'Punjab';
+  document.getElementById('ecceT').textContent = sub ? `${where}: ${n(est)} of ${n(sub)} schools submitted have an ECCE room (${pct(est, sub).toFixed(1)}%)` : `${where}: no schools have submitted yet`;
+  const top = srcs[0];
+  document.getElementById('ecceS').textContent = top && top[1] ? `Who established the room. ${top[0]} built the most, ${pct(top[1], est).toFixed(1)}% of ECCE rooms here.` : 'Who established the room.';
+  const smax = Math.max(1, ...srcs.map(s => s[1]));
+  document.getElementById('src').innerHTML = srcs.map(([k, v]) =>
+    `<div class="row"><span class="n">${esc(k)}</span><div class="track"><div class="fill" style="width:${(v / smax * 100).toFixed(2)}%;background:var(--teal)"></div></div><span class="v"><strong>${n(v)}</strong> · ${pct(v, est).toFixed(1)}%</span></div>`).join('');
+};
+fD.addEventListener('change', () => {
+  const ts = D.tehsils.filter(t => t.d === fD.value).map(t => t.t);
+  fT.innerHTML = '<option value="">All tehsils</option>' + ts.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  fT.disabled = !fD.value; drawEcce();
+});
+fT.addEventListener('change', drawEcce);
+document.getElementById('fClr').addEventListener('click', () => { fD.value = ''; fT.innerHTML = '<option value="">All tehsils</option>'; fT.disabled = true; drawEcce(); });
+fT.disabled = true;
+drawEcce();
+
+
+let dlApi = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+const makeList = (box, url, cols, noun, extraFilter) => {
+  const el = f => box.querySelector(`[data-f="${f}"]`);
+  const fd = el('d'), ft = el('t'), fq = el('q'), fe = el('e'), dl = document.createElement('button'), cp = el('cp'), info = el('info'), tb = box.querySelector('tbody');
+  box.querySelector('thead').innerHTML = '<tr>' + cols.map(c => `<th>${esc(c[0])}</th>`).join('') + '</tr>';
+  fd.innerHTML += ds.map(d => `<option value="${esc(d.d)}">${esc(d.d)}</option>`).join('');
+  let J = null, list = [];
+  const draw = () => {
+    if (!J) return;
+    const dv = fd.value, tv = ft.value, q = fq.value.trim().toLowerCase(), ev = fe ? fe.value : '';
+    const di = dv ? J.d.indexOf(dv) : -1, ti = tv ? J.t.indexOf(tv) : -1;
+    list = J.rows.filter(r => (di < 0 || r[1] === di) && (ti < 0 || r[2] === ti) && (!ev || extraFilter(r, ev)) && (!q || String(r[0]).includes(q) || String(r[3]).toLowerCase().includes(q)));
+    const where = tv ? `${tv} tehsil, ${dv}` : dv || 'all districts';
+    info.textContent = `${n(list.length)} ${noun} in ${where}` + (list.length > 300 ? '. Showing the first 300 here; Copy for Excel copies all of them.' : '.');
+    tb.innerHTML = list.slice(0, 300).map(r => '<tr>' + cols.map(c => `<td>${esc(c[1](r, J))}</td>`).join('') + '</tr>').join('');
+    dl.disabled = !list.length; cp.disabled = !list.length;
+    const card = box.querySelector('[data-f="card"]');
+    if (!card) box.querySelector('.scroll').hidden = false;
+    if (card) {
+      const hit = q && /^\d{5,}$/.test(q) ? list.filter(r => String(r[0]) === q) : [];
+      card.hidden = hit.length !== 1;
+      box.querySelector('.scroll').hidden = hit.length === 1;
+      if (hit.length === 1) {
+        const r = hit[0], yes = r[6] === 'Yes';
+        const f = cols.slice(4).map(c => [c[0], c[1](r, J)]).filter(x => x[1] !== '' && x[1] != null);
+        card.innerHTML = `<div class="top"><div><b>${esc(r[3])}</b><br><span>EMIS ${esc(r[0])} · ${esc(J.t[r[2]])}, ${esc(J.d[r[1]])}</span></div><span class="badge" style="background:${yes ? '#d8f3dc' : '#ffd6d6'};color:${yes ? '#1b4332' : '#9d0208'}">${yes ? 'ECCE room established' : 'No ECCE room'}</span></div>`
+          + '<dl>' + f.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + '</dl>';
+      }
+    }
+  };
+  fd.addEventListener('change', () => {
+    const ts = [...new Set(D.tehsils.filter(t => t.d === fd.value).map(t => t.t))];
+    ft.innerHTML = '<option value="">All tehsils</option>' + ts.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    ft.disabled = !fd.value; draw();
+  });
+  [ft, fe].forEach(x => x && x.addEventListener('change', draw));
+  fq.addEventListener('input', draw);
+  el('clr').addEventListener('click', () => { fd.value = ''; ft.innerHTML = '<option value="">All tehsils</option>'; ft.disabled = true; if (fe) fe.value = ''; fq.value = ''; draw(); });
+  fetch(url).then(r => r.json()).then(j => { J = j; draw(); }).catch(() => { info.textContent = 'The list could not be loaded.'; dl.disabled = true; });
+  cp.addEventListener('click', async () => {
+    const tsv = [cols.map(c => c[0])].concat(list.map(r => cols.map(c => String(c[1](r, J) ?? '').replace(/[\t\n]/g, ' ')))).map(r => r.join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); info.textContent = `Copied ${n(list.length)} rows. Open a blank Excel sheet, click cell A1 and press Ctrl+V.`; }
+    catch (e) { info.textContent = 'Copy was blocked in this view. Open the dashboard link directly in Chrome and try again.'; }
+  });
+};
+const base = [['EMIS Code', r => r[0]], ['District', (r, J) => J.d[r[1]]], ['Tehsil', (r, J) => J.t[r[2]]], ['School Name', r => r[3]], ['Level', r => r[4]], ['Type', r => r[5]]];
+makeList(document.getElementById('pendBox'), 'pending.json', base, 'pending schools');
+makeList(document.getElementById('subBox'), 'submitted.json', base.concat([
+  ['ECCE Room', r => r[6]], ['Separate ECCE Room', r => r[7]], ['Length (ft)', r => r[8]], ['Width (ft)', r => r[9]], ['Area (sq ft)', r => r[10]],
+  ['Established Year', r => r[11]], ['Established By', r => r[12]], ['Other Source', r => r[13]], ['PHCIP Rooms', r => r[14]],
+  ['Kit Source', r => r[15]], ['Furniture Source', r => r[16]], ['Submitted At', r => r[17]], ['No. of Entries', r => r[18]]]), 'submitted schools', (r, ev) => r[6] === ev);
+
+const cols = [['District', d => d.d], ['Total Schools', d => d.total], ['Submitted', d => d.sub], ['Pending', d => d.total - d.sub], ['% Submitted', d => d.p], ['Schools with ECCE Room', d => d.est], ['% with ECCE Room', d => d.pe]];
+let tk = 0, tdir = 1;
+const tbl = document.getElementById('tbl');
+const drawTable = () => {
+  tbl.tHead.innerHTML = '<tr>' + cols.map((c, i) => `<th data-i="${i}" aria-sort="${i === tk ? (tdir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(c[0])}${i === tk ? (tdir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  const list = [...ds].sort((a, b) => { const A = cols[tk][1](a), B = cols[tk][1](b); return (typeof A === 'string' ? A.localeCompare(B) : A - B) * tdir; });
+  tbl.tBodies[0].innerHTML = list.map(d => `<tr><td>${esc(d.d)}</td><td>${n(d.total)}</td><td>${n(d.sub)}</td><td>${n(d.total - d.sub)}</td><td><span class="pill" style="background:${band(d.p)};color:${d.p < 50 ? '#fff' : 'inherit'}">${d.p.toFixed(1)}</span></td><td>${n(d.est)}</td><td>${d.sub ? d.pe.toFixed(1) : '–'}</td></tr>`).join('');
+  tbl.tFoot.innerHTML = `<tr><td>TOTAL</td><td>${n(D.total)}</td><td>${n(D.sub)}</td><td>${n(D.total - D.sub)}</td><td>${P.toFixed(1)}</td><td>${n(D.est)}</td><td>${pct(D.est, D.sub).toFixed(1)}</td></tr>`;
+  tbl.tHead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; tdir = i === tk ? -tdir : (i ? -1 : 1); tk = i; drawTable(); }));
+};
+drawTable();
+
+const SHOT = (() => {
+  let S = 2; const pad = 36, F = (w, z) => `${w} ${z}px "Libre Franklin", Arial, sans-serif`;
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w * S; c.height = h * S; const x = c.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff4f0'; x.fillRect(0, 0, w, h); x.textBaseline = 'middle'; return [c, x]; };
+  const top = (x, w, title, sub) => {
+    x.fillStyle = '#0d6570'; x.fillRect(0, 0, w, 8);
+    let tz = 26; while (tz > 14 && tw(title, F(800, tz)) > w - 2 * pad) tz--;
+    x.fillStyle = '#1a1817'; x.font = F(800, tz); x.fillText(title, pad, pad + 14);
+    x.fillStyle = '#5c524e'; x.font = F(400, 14);
+    let st = 'Punjab ECCE Classroom Assessment' + (sub ? ' · ' + sub : ''); while (st.length > 20 && tw(st, F(400, 14)) > w - 2 * pad) st = st.slice(0, -2); x.fillText(st, pad, pad + 44);
+    x.fillText('Updated ' + D.updated + ' (Pakistan time)', pad, pad + 64);
+    return pad + 90;
+  };
+  const meas = document.createElement('canvas').getContext('2d');
+  const tw = (t, f) => { meas.font = f; return meas.measureText(t).width; };
+  const table = (tbl, title, sub) => {
+    const rows = [...tbl.querySelectorAll('tr')].map(tr => [...tr.cells].map(td => {
+      const sp = td.querySelector('.pill'), bg = sp ? getComputedStyle(sp).backgroundColor : null;
+      return {t: td.textContent.replace(/[▲▼]/g, '').trim(), bg, th: td.tagName === 'TH', ft: !!td.closest('tfoot')};
+    })).filter(r => r.length);
+    const nc = Math.max(...rows.map(r => r.length)), cw = Array(nc).fill(60);
+    rows.forEach(r => r.forEach((c, i) => { cw[i] = Math.max(cw[i], tw(c.t, F(c.th || c.ft ? 700 : 400, 14)) + 32); }));
+    let tot = cw.reduce((a, b) => a + b, 0); const W = Math.max(900, tot + 2 * pad);
+    if (tot < W - 2 * pad) { const ex = (W - 2 * pad - tot) / nc; cw.forEach((v, i) => cw[i] = v + ex); tot = W - 2 * pad; }
+    const rh = 34, H = pad + 90 + rows.length * rh + 8 + pad; S = rows.length > 60 ? 1 : 2;
+    const [c, x] = mk(W, H); let y = top(x, W, title, sub);
+    rows.forEach(r => {
+      const head = r[0].th;
+      if (head) { x.fillStyle = '#0d6570'; x.beginPath(); x.roundRect ? x.roundRect(pad, y, tot, rh + 6, [8, 8, 0, 0]) : x.rect(pad, y, tot, rh + 6); x.fill(); }
+      const h = head ? rh + 6 : rh; let cx = pad;
+      if (r[0].ft) { x.fillStyle = '#1a1817'; x.fillRect(pad, y, tot, 2); }
+      r.forEach((cell, i) => {
+        x.font = F(head || cell.ft ? 700 : 400, 14);
+        const left = i === 0, tx = left ? cx + 14 : cx + cw[i] / 2; x.textAlign = left ? 'left' : 'center';
+        if (cell.bg) { const pw = Math.max(54, tw(cell.t, F(700, 14)) + 18); x.fillStyle = cell.bg; x.fillRect(tx - pw / 2, y + h / 2 - 12, pw, 24); x.font = F(700, 14); x.fillStyle = /209, 0, 0/.test(cell.bg) ? '#fff' : '#1a1817'; }
+        else x.fillStyle = head ? '#fff' : '#1a1817';
+        x.fillText(cell.t, tx, y + h / 2 + 1); cx += cw[i];
+      });
+      if (!head) { x.fillStyle = '#e9c6bc'; x.fillRect(pad, y + h - 1, tot, 1); }
+      y += h;
+    });
+    return c;
+  };
+  const bars = (box, title, sub, cols, legend) => {
+    const it = [...box.querySelectorAll('.row')].map(r => ({n: r.querySelector('.n').textContent, w: parseFloat(r.querySelector('.fill').style.width) || 0, c: getComputedStyle(r.querySelector('.fill')).backgroundColor, v: r.querySelector('.v').textContent}));
+    const W = cols > 1 ? 1300 : 900, per = Math.ceil(it.length / cols), gap = 48, colW = (W - 2 * pad - gap * (cols - 1)) / cols, rh = 28;
+    S = 2; const H = pad + 90 + (legend ? 30 : 0) + per * rh + pad; const [c, x] = mk(W, H); let y0 = top(x, W, title, sub);
+    if (legend) { let lx = pad; x.font = F(400, 13); legend.forEach(([col, t]) => { x.fillStyle = col; x.fillRect(lx, y0 + 4, 12, 12); x.fillStyle = '#5c524e'; x.textAlign = 'left'; x.fillText(t, lx + 18, y0 + 11); lx += tw(t, F(400, 13)) + 44; }); y0 += 30; }
+    const nw = 150, vw = 120;
+    it.forEach((d, i) => {
+      const col = Math.floor(i / per), x0 = pad + col * (colW + gap), y = y0 + (i % per) * rh + rh / 2, trW = colW - nw - vw - 16;
+      x.textAlign = 'left'; x.fillStyle = '#1a1817'; x.font = F(400, 13); x.fillText(d.n, x0, y);
+      x.fillStyle = '#f6d5cc'; x.fillRect(x0 + nw, y - 7, trW, 14);
+      x.fillStyle = d.c; x.fillRect(x0 + nw, y - 7, Math.max(2, trW * d.w / 100), 14);
+      x.textAlign = 'right'; x.fillStyle = '#1a1817'; x.font = F(600, 13); x.fillText(d.v, x0 + colW, y);
+    });
+    return c;
+  };
+  const show = (url, file) => {
+    const o = document.createElement('div'); o.className = 'shot';
+    o.innerHTML = '<div><p></p><img alt=""><button class="dl" type="button">Close</button></div>';
+    o.querySelector('p').textContent = 'Right-click the image and choose "Save image as…" (on a phone, press and hold the image). File: ' + file;
+    o.querySelector('img').src = url;
+    o.addEventListener('click', e => { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+    document.body.appendChild(o);
+  };
+  const save = async (c, base, kind) => {
+    const mime = kind === 'jpg' ? 'image/jpeg' : 'image/png', file = base.replace(/[^A-Za-z0-9-]+/g, '_') + '_' + D.updated.slice(0, 10) + '.' + kind;
+    try {
+      const blob = await new Promise(r => c.toBlob(r, mime, 0.95));
+      if (!dlApi && window.claude && window.claude.use) dlApi = await window.claude.use('downloads');
+      if (!dlApi) throw 0;
+      await dlApi.save({filename: file, data: blob}); return;
+    } catch (e) { if (e && e.code === 'declined') return; }
+    show(c.toDataURL(mime, 0.95), file);
+  };
+  const add = (h2, base, make) => {
+    const bar = document.createElement('span'); bar.className = 'imgbar';
+    [['png', 'PNG'], ['jpg', 'JPG']].forEach(([k, l]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Download ' + l; b.title = 'Save this section as a ' + l + ' image';
+      b.addEventListener('click', async () => { try { await document.fonts.ready; } catch (e) {} save(make(), typeof base === 'function' ? base() : base, k); });
+      bar.appendChild(b);
+    });
+    h2.appendChild(bar);
+  };
+  return {table, bars, add};
+})();
+const h2Of = el => el.closest('.panel').querySelector('h2');
+SHOT.add(h2Of(document.getElementById('tbl')), 'All_districts', () => SHOT.table(document.getElementById('tbl'), 'All districts', 'District-wise submissions'));
+SHOT.add(h2Of(document.getElementById('rows')), 'Submissions_by_district', () => SHOT.bars(document.getElementById('rows'), 'Submissions by district', '% of SED schools submitted', 2, [['#d10000', 'Below 50%'], ['#cfe7c0', '50 to 70%'], ['#3d8b37', 'Above 70%']]));
+SHOT.add(h2Of(document.getElementById('src')), () => 'ECCE_rooms_' + (fT.value || fD.value || 'Punjab'), () => SHOT.bars(document.getElementById('src'), document.getElementById('ecceT').textContent, document.getElementById('ecceS').textContent, 1));
+[['subBox', 'Submitted schools'], ['pendBox', 'Pending schools']].forEach(([id, t]) => {
+  const box = document.getElementById(id), f = k => box.querySelector(`[data-f="${k}"]`);
+  SHOT.add(box.querySelector('h2'), () => t.replace(' ', '_') + '_' + (f('t').value || f('d').value || 'Punjab'), () => SHOT.table(box.querySelector('table.list'), t, f('info').textContent));
+});
+}
+</script>
+</body>
+</html>
